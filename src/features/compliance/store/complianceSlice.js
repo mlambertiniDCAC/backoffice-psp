@@ -81,13 +81,17 @@ export const revisarDocumento = createAsyncThunk(
 
 export const aceptar = createAsyncThunk(
   "compliance/aceptar",
-  async ({ refExterna, cuit, name }, { rejectWithValue }) => {
+  async ({ sujetoVerificadoId, cuit, name }, { rejectWithValue }) => {
     try {
-      const resultado = await api.aceptarCompliance(refExterna, cuit, name);
+      const resultado = await api.aceptarCompliance(
+        sujetoVerificadoId,
+        cuit,
+        name
+      );
       return { estado: "aceptado", ...resultado };
     } catch (error) {
       if (esAceptacionParcial(error)) {
-        return { estado: "permisos_pendientes", refExterna };
+        return { estado: "permisos_pendientes", sujetoVerificadoId };
       }
       return rejectWithValue(getApiErrorMessage(error));
     }

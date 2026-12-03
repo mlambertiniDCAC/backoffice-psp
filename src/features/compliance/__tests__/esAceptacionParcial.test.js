@@ -8,7 +8,21 @@ describe("esAceptacionParcial", () => {
         data: {
           error: {
             message:
-              "compliance aceptado, permisos pendientes, usar POST /v1/compliance/25485/permisos/sincronizar",
+              "compliance aceptado, permisos pendientes, usar POST /v1/compliance/12/permisos/sincronizar",
+          },
+        },
+      },
+    };
+    expect(esAceptacionParcial(error)).toBe(true);
+  });
+
+  it("también lo reconoce cuando el gateway manda a la ruta por referencia externa", () => {
+    const error = {
+      response: {
+        data: {
+          error: {
+            message:
+              "compliance aceptado, permisos pendientes, usar POST /v1/compliance/25485/permisos/sincronizar/externo",
           },
         },
       },

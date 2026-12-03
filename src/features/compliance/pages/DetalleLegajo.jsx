@@ -70,7 +70,7 @@ const DetalleLegajo = () => {
 
   const ejecutar = () => {
     if (confirmar === "aceptar") {
-      dispatch(aceptar({ refExterna, cuit, name: titular }));
+      dispatch(aceptar({ sujetoVerificadoId, cuit, name: titular }));
     } else if (confirmar === "rechazar") {
       dispatch(rechazar({ sujetoVerificadoId, observaciones }));
     } else if (confirmar === "bloquear") {
@@ -99,7 +99,9 @@ const DetalleLegajo = () => {
           <Bajada>
             Este sujeto todavía no tiene cuenta CVU y el listado no trae su ref
             externa. Es el id de la sociedad en la plataforma origen, y lo
-            necesitan aceptar, bloquear, desbloquear y sincronizar.
+            necesitan bloquear, desbloquear y sincronizar. Aceptar ya no: va con
+            el id del legajo, así que un sujeto que nació en la PSP y no tiene
+            ref externa se acepta igual.
           </Bajada>
           <Fila>
             <input
@@ -216,7 +218,7 @@ const DetalleLegajo = () => {
             <Boton
               $primario
               type="button"
-              disabled={!refExterna || !cuit || !titular}
+              disabled={!cuit || !titular}
               onClick={() => setConfirmar("aceptar")}
             >
               Aceptar
