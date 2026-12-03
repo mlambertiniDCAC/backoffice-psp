@@ -72,7 +72,7 @@ describe("DetalleLegajo · aceptar sin referencia externa", () => {
     expect(boton.disabled).toBe(true);
 
     cargar("CUIT", "20445609103");
-    cargar("Razón social", "Rojo");
+    cargar("Razón social", "Rojos");
 
     await waitFor(() => expect(boton.disabled).toBe(false));
     // El panel de referencia sigue ahí: bloquear, desbloquear y sincronizar la necesitan.
@@ -88,7 +88,7 @@ describe("DetalleLegajo · aceptar sin referencia externa", () => {
     await waitFor(() => expect(boton.disabled).toBe(true));
 
     cargar("CUIT", "");
-    cargar("Razón social", "Rojo");
+    cargar("Razón social", "Rojos");
     await waitFor(() => expect(boton.disabled).toBe(true));
   });
 
@@ -101,7 +101,7 @@ describe("DetalleLegajo · aceptar sin referencia externa", () => {
 
     const boton = await screen.findByRole("button", { name: "Aceptar" });
     cargar("CUIT", "20445609103");
-    cargar("Razón social", "Rojo");
+    cargar("Razón social", "Rojos");
     await waitFor(() => expect(boton.disabled).toBe(false));
 
     fireEvent.click(boton);
@@ -113,8 +113,23 @@ describe("DetalleLegajo · aceptar sin referencia externa", () => {
       expect(api.aceptarCompliance).toHaveBeenCalledWith(
         "12",
         "20445609103",
-        "Rojo"
+        "Rojos"
       )
     );
+  });
+  it("bloquea Aceptar con un titular que BIND va a rechazar, y dice por qué", async () => {
+    renderizarSinReferencia();
+
+    const boton = await screen.findByRole("button", { name: "Aceptar" });
+    cargar("CUIT", "20445609103");
+    cargar("Razón social", "Rojo");
+
+    await waitFor(() => expect(boton.disabled).toBe(true));
+    expect(screen.getByText(/al menos 5/)).toBeTruthy();
+    expect(api.aceptarCompliance).not.toHaveBeenCalled();
+
+    cargar("Razón social", "Rojos");
+    await waitFor(() => expect(boton.disabled).toBe(false));
+    expect(screen.queryByText(/al menos 5/)).toBeNull();
   });
 });

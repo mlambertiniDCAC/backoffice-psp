@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
-import { Boton, Fila } from "components/Panel";
+import { Aviso, Boton, Fila } from "components/Panel";
+import { motivoTitularInvalido } from "src/lib/titularBind";
 
 const AccionesAlta = ({
   cuenta,
@@ -18,6 +19,9 @@ const AccionesAlta = ({
   const refEfectiva = refExterna || refManual.trim();
   const sinRef = !refEfectiva;
   const faltanDatos = !cuit || !titular;
+  // Solo frena el reintento del alta, que es el que llama al banco. Guardar los datos en la
+  // cuenta no lo hace, así que un titular a medio corregir se puede guardar igual.
+  const motivoTitular = motivoTitularInvalido(titular);
 
   return (
     <>
@@ -25,13 +29,14 @@ const AccionesAlta = ({
         <Boton
           $primario
           type="button"
-          disabled={sinRef || faltanDatos}
+          disabled={sinRef || faltanDatos || Boolean(motivoTitular)}
           title={
             sinRef
               ? "Sin ref externa no se puede reintentar el alta"
               : faltanDatos
                 ? "Completá CUIT y titular: el gateway no llama al banco sin ellos"
-                : "Crea la cuenta en BIND con este CUIT y titular, y rehace vínculos y permisos"
+                : (motivoTitular ??
+                  "Crea la cuenta en BIND con este CUIT y titular, y rehace vínculos y permisos")
           }
           onClick={() => onReintentarAlta(cuit, titular, refEfectiva)}
         >
@@ -67,7 +72,7 @@ const AccionesAlta = ({
         />
         <input
           aria-label={`Razón social de ${cuenta.cuentaIdExterno}`}
-          placeholder="Razón social (sin comas ni < >)"
+          placeholder="Razón social (5 a 41 caracteres)"
           value={titular}
           onChange={(e) => setTitular(e.target.value)}
         />
@@ -80,6 +85,12 @@ const AccionesAlta = ({
           Guardar datos
         </Boton>
       </Fila>
+
+      {motivoTitular ? (
+        <Aviso $tono="error" style={{ marginTop: 6 }}>
+          {motivoTitular}
+        </Aviso>
+      ) : null}
 
       <Fila style={{ marginTop: 6 }}>
         <input

@@ -24,6 +24,7 @@ import {
 } from "components/Panel";
 import Confirmacion from "components/Confirmacion";
 import DocumentoFila from "../components/DocumentoFila";
+import { motivoTitularInvalido } from "src/lib/titularBind";
 
 const ACCIONES_POR_ESTADO = {
   en_revision: ["aceptar", "rechazar", "reiniciar"],
@@ -67,6 +68,9 @@ const DetalleLegajo = () => {
   const estado = estadoLegajo;
   const permitidas = ACCIONES_POR_ESTADO[estado] ?? [];
   const documentos = detalle?.documentos ?? [];
+  // Aceptar crea la cuenta en BIND con este titular. Si no le gusta responde PA015, y ese
+  // motivo no llega hasta acá, así que se corta antes de salir.
+  const motivoTitular = motivoTitularInvalido(titular);
 
   const ejecutar = () => {
     if (confirmar === "aceptar") {
@@ -211,19 +215,26 @@ const DetalleLegajo = () => {
             />
             <input
               aria-label="Razón social"
-              placeholder="Razón social"
+              placeholder="Razón social (5 a 41 caracteres)"
               value={titular}
               onChange={(e) => setTitular(e.target.value)}
             />
             <Boton
               $primario
               type="button"
-              disabled={!cuit || !titular}
+              disabled={!cuit || !titular || Boolean(motivoTitular)}
+              title={
+                motivoTitular ??
+                "Acepta el legajo y crea la cuenta CVU en BIND con este CUIT y titular"
+              }
               onClick={() => setConfirmar("aceptar")}
             >
               Aceptar
             </Boton>
           </Fila>
+        ) : null}
+        {permitidas.includes("aceptar") && motivoTitular ? (
+          <Aviso $tono="error">{motivoTitular}</Aviso>
         ) : null}
 
         {permitidas.includes("rechazar") ? (
