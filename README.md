@@ -21,13 +21,14 @@ de un shell.
 
 ## Qué hace
 
-| Sección                 | Qué resuelve                                                                                                                                                                             |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Compliance**          | Bandeja por estado, detalle del legajo, revisión documento por documento, personas, y aceptar / rechazar / bloquear / desbloquear / reiniciar                                            |
-| **Altas trabadas**      | Cuentas `EN_PROCESO` sin CVU. **Reintentar el alta** (crea la CVU en BIND), **Sincronizar permisos** (no toca el banco), informar un CVU que BIND ya creó, y guardar CUIT y razón social |
-| **Cuentas**             | Listado, detalle, alias, baja                                                                                                                                                            |
-| **Permisos por cuenta** | Vínculos usuario↔cuenta, revocar, re-sincronizar desde el legajo, y la vista de permisos del sujeto                                                                                      |
-| **Usuarios**            | Usuarios del realm `psp`: listado con búsqueda y paginado, detalle, y la categoría de identidad (validación biométrica) con su historial y la consulta al proveedor                      |
+| Sección                 | Qué resuelve                                                                                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Compliance**          | Bandeja por estado, detalle del legajo, revisión documento por documento, personas, y aceptar / rechazar / bloquear / desbloquear / reiniciar                                                                |
+| **Altas trabadas**      | Cuentas `EN_PROCESO` sin CVU. **Reintentar el alta** (crea la CVU en BIND), **Sincronizar permisos** (no toca el banco), informar un CVU que BIND ya creó, y guardar CUIT y razón social                     |
+| **Cuentas**             | Listado, detalle, alias, baja                                                                                                                                                                                |
+| **Permisos por cuenta** | Vínculos usuario↔cuenta, revocar, re-sincronizar desde el legajo, y la vista de permisos del sujeto                                                                                                          |
+| **Usuarios**            | Usuarios del realm `psp`: listado con búsqueda y paginado, detalle, y la categoría de identidad (validación biométrica) con su historial y la consulta al proveedor                                          |
+| **Enrollment**          | En la ficha del usuario: en qué punto está (contraseña, compliance, los dos switches del gateway), **Enviar mail de enrollment**, y **Generar token de enrollment**, que devuelve el link sin mandar el mail |
 
 ## Lo que hay que saber antes de usarlo
 
@@ -53,6 +54,17 @@ de un shell.
   sin recargar la página. Ojo que el login está limitado a **10 por minuto para todo
   el ambiente**: una sesión que muere cada 5 minutos consume ese presupuesto rápido.
 
+- **"Generar token de enrollment" es un generador de tomas de cuenta.** Devuelve el
+  link con el que se crea la contraseña de esa persona: quien lo tenga entra como
+  ella. El gateway lo deja apagado por default (`PSP_LINK_CONTRASENA_ADMIN`) y, con la
+  ruta apagada, el botón aparece deshabilitado y la ficha dice por qué. Cada link
+  generado queda en el log del gateway con el `sub`, a nivel `warn`. El botón pide
+  confirmación y el link se muestra una sola vez, con un botón para ocultarlo.
+- **"Enviar mail de enrollment" sí avisa si el mail no salió.** El reenvío público del
+  gateway contesta `202` siempre a propósito; esta ruta, que exige sesión admin,
+  devuelve `503` cuando el envío falla. Si el dominio de envío no está verificado en
+  Resend, el proveedor solo entrega a la casilla del dueño de la cuenta: ahí es donde
+  se ve.
 - **El dominio del deploy tiene que estar en `CORS_ORIGINS` del gateway.** La
   comparación es exacta, sin comodines, y cada preview de Vercel tiene dominio
   propio. Es lo primero a revisar si "no anda".

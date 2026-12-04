@@ -51,6 +51,16 @@ const TEXTOS = {
     cuerpo:
       "Esto le pide a 4i datos personales de la persona que no guardamos: domicilio, fecha de nacimiento, score del cotejo facial y vigencia del documento. La consulta queda auditada con tu usuario.",
   },
+  enviarMailEnrollment: {
+    titulo: "Enviar el mail de enrollment",
+    cuerpo:
+      "La persona va a recibir un link de un solo uso para crear su contraseña. Si ya le habías mandado uno, ese deja de servir.",
+  },
+  generarTokenEnrollment: {
+    titulo: "Generar el token de enrollment",
+    cuerpo:
+      "Devuelve el link que crea la contraseña de esta persona: quien lo tenga entra como ella. Queda registrado con tu usuario y el link anterior deja de servir.",
+  },
   traerImagenesIdentidad: {
     titulo: "Traer las fotos de la validación",
     cuerpo:
@@ -95,7 +105,10 @@ const Confirmacion = ({ accion, onCancelar, onConfirmar }) => {
     titulo: "Confirmar",
     cuerpo: "Esta acción no se puede deshacer desde acá.",
   };
-  const destructiva = accion === "reiniciar" || accion === "eliminarCuenta";
+  const enRojo =
+    accion === "reiniciar" ||
+    accion === "eliminarCuenta" ||
+    accion === "generarTokenEnrollment";
 
   return (
     <Fondo role="dialog" aria-modal="true" aria-label={texto.titulo}>
@@ -106,7 +119,7 @@ const Confirmacion = ({ accion, onCancelar, onConfirmar }) => {
           <Boton type="button" onClick={onCancelar}>
             Cancelar
           </Boton>
-          {destructiva ? (
+          {enRojo ? (
             <Peligro type="button" onClick={onConfirmar}>
               Sí, continuar
             </Peligro>

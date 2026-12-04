@@ -2,12 +2,17 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import {
+  cargarEnrollment,
   cargarUsuario,
   consultarProveedor,
+  enviarMailDeEnrollment,
+  generarTokenDeEnrollment,
   limpiarProveedor,
+  olvidarLinkDeEnrollment,
   revocarIdentidadDeUsuario,
   traerImagenesDelProveedor,
 } from "../store/usuariosPspSlice";
+import AccionesEnrollment from "../components/AccionesEnrollment";
 import CategoriaIdentidad from "../components/CategoriaIdentidad";
 import ConsultaProveedor from "../components/ConsultaProveedor";
 import ModalRevocar from "../components/ModalRevocar";
@@ -16,13 +21,13 @@ import { Aviso, Bajada, Chip, Panel, Tabla, Titulo } from "components/Panel";
 const DetalleUsuario = () => {
   const { usuarioSub } = useParams();
   const dispatch = useDispatch();
-  const { usuario, cargandoUsuario, error, proveedor, revocando } = useSelector(
-    (s) => s.usuariosPsp
-  );
+  const { usuario, cargandoUsuario, error, proveedor, revocando, enrollment } =
+    useSelector((s) => s.usuariosPsp);
   const [confirmandoRevocacion, setConfirmandoRevocacion] = useState(false);
 
   useEffect(() => {
     dispatch(cargarUsuario(usuarioSub));
+    dispatch(cargarEnrollment(usuarioSub));
     return () => dispatch(limpiarProveedor());
   }, [dispatch, usuarioSub]);
 
@@ -95,6 +100,14 @@ const DetalleUsuario = () => {
           </tbody>
         </Tabla>
       </Panel>
+
+      <AccionesEnrollment
+        mail={usuario.mail}
+        enrollment={enrollment}
+        onEnviarMail={() => dispatch(enviarMailDeEnrollment(usuarioSub))}
+        onGenerarToken={() => dispatch(generarTokenDeEnrollment(usuarioSub))}
+        onOlvidarLink={() => dispatch(olvidarLinkDeEnrollment())}
+      />
 
       <CategoriaIdentidad
         identidad={usuario.identidad}
