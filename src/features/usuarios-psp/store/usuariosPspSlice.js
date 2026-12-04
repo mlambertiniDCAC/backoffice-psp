@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import * as api from "src/lib/api/usuarios";
+import * as apiEnrollment from "src/lib/api/enrollment";
 import {
   AVISO_BUSQUEDA_CORTA,
   MINIMO_TEXTO_BUSQUEDA,
@@ -106,6 +107,49 @@ const proveedorVacio = () => ({
   imagenes: null,
 });
 
+export const cargarEnrollment = createAsyncThunk(
+  "usuariosPsp/cargarEnrollment",
+  async (usuarioSub, { rejectWithValue }) => {
+    try {
+      return await apiEnrollment.obtenerEstadoEnrollment(usuarioSub);
+    } catch (error) {
+      return rejectWithValue(getApiErrorMessage(error));
+    }
+  }
+);
+
+export const enviarMailDeEnrollment = createAsyncThunk(
+  "usuariosPsp/enviarMailDeEnrollment",
+  async (usuarioSub, { rejectWithValue }) => {
+    try {
+      return await apiEnrollment.enviarMailDeEnrollment(usuarioSub);
+    } catch (error) {
+      return rejectWithValue(getApiErrorMessage(error));
+    }
+  }
+);
+
+export const generarTokenDeEnrollment = createAsyncThunk(
+  "usuariosPsp/generarTokenDeEnrollment",
+  async (usuarioSub, { rejectWithValue }) => {
+    try {
+      return await apiEnrollment.generarTokenDeEnrollment(usuarioSub);
+    } catch (error) {
+      return rejectWithValue(getApiErrorMessage(error));
+    }
+  }
+);
+
+const enrollmentVacio = () => ({
+  cargando: false,
+  estado: null,
+  error: null,
+  enviando: false,
+  mailEnviado: false,
+  generando: false,
+  link: null,
+});
+
 const usuariosPspSlice = createSlice({
   name: "usuariosPsp",
   initialState: {
@@ -120,6 +164,7 @@ const usuariosPspSlice = createSlice({
     cargandoUsuario: false,
     revocando: false,
     proveedor: proveedorVacio(),
+    enrollment: enrollmentVacio(),
   },
   reducers: {
     limpiarError: (state) => {
@@ -127,6 +172,12 @@ const usuariosPspSlice = createSlice({
     },
     limpiarProveedor: (state) => {
       state.proveedor = proveedorVacio();
+    },
+    olvidarLinkDeEnrollment: (state) => {
+      state.enrollment.link = null;
+    },
+    olvidarMailDeEnrollment: (state) => {
+      state.enrollment.mailEnviado = false;
     },
   },
   extraReducers: (builder) => {
@@ -148,6 +199,7 @@ const usuariosPspSlice = createSlice({
         state.error = null;
         state.usuario = null;
         state.proveedor = proveedorVacio();
+        state.enrollment = enrollmentVacio();
       })
       .addCase(cargarUsuario.fulfilled, (state, action) => {
         state.cargandoUsuario = false;
@@ -202,11 +254,55 @@ const usuariosPspSlice = createSlice({
       .addCase(traerImagenesDelProveedor.rejected, (state, action) => {
         state.proveedor.cargandoImagenes = false;
         state.proveedor.error = action.payload ?? null;
+      })
+      .addCase(cargarEnrollment.pending, (state) => {
+        state.enrollment.cargando = true;
+        state.enrollment.error = null;
+      })
+      .addCase(cargarEnrollment.fulfilled, (state, action) => {
+        state.enrollment.cargando = false;
+        state.enrollment.estado = action.payload;
+      })
+      .addCase(cargarEnrollment.rejected, (state, action) => {
+        state.enrollment.cargando = false;
+        state.enrollment.estado = null;
+        state.enrollment.error = action.payload ?? null;
+      })
+      .addCase(enviarMailDeEnrollment.pending, (state) => {
+        state.enrollment.enviando = true;
+        state.enrollment.error = null;
+        state.enrollment.mailEnviado = false;
+      })
+      .addCase(enviarMailDeEnrollment.fulfilled, (state) => {
+        state.enrollment.enviando = false;
+        state.enrollment.mailEnviado = true;
+      })
+      .addCase(enviarMailDeEnrollment.rejected, (state, action) => {
+        state.enrollment.enviando = false;
+        state.enrollment.error = action.payload ?? null;
+      })
+      .addCase(generarTokenDeEnrollment.pending, (state) => {
+        state.enrollment.generando = true;
+        state.enrollment.error = null;
+        state.enrollment.link = null;
+      })
+      .addCase(generarTokenDeEnrollment.fulfilled, (state, action) => {
+        state.enrollment.generando = false;
+        state.enrollment.link = action.payload;
+      })
+      .addCase(generarTokenDeEnrollment.rejected, (state, action) => {
+        state.enrollment.generando = false;
+        state.enrollment.error = action.payload ?? null;
       });
   },
 });
 
-export const { limpiarError, limpiarProveedor } = usuariosPspSlice.actions;
+export const {
+  limpiarError,
+  limpiarProveedor,
+  olvidarLinkDeEnrollment,
+  olvidarMailDeEnrollment,
+} = usuariosPspSlice.actions;
 
 const tamanioDe = (estado) => estado?.cantidad || TAMANIO_PAGINA;
 
