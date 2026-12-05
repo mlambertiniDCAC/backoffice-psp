@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import {
   aceptar,
   bloquear,
@@ -172,6 +172,14 @@ const DetalleLegajo = () => {
 
       <Panel>
         <h2>Personas</h2>
+        <Bajada>
+          El paquete del legajo decide qué permisos nacen. Para agregar o sacar
+          uno suelto,{" "}
+          <Link to={`/permisos/${sujetoVerificadoId}`}>
+            abrí los permisos del sujeto
+          </Link>
+          .
+        </Bajada>
         <Tabla>
           <thead>
             <tr>

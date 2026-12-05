@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { cargarCuenta, corregir, eliminar } from "../store/cuentasSlice";
 import {
   cargarVinculos,
@@ -122,6 +122,16 @@ const DetalleCuenta = () => {
 
       <Panel>
         <h2>Usuarios vinculados</h2>
+        {cuenta.sujetoVerificadoId ? (
+          <Bajada>
+            Acá se ve el vínculo y se revoca. Para componer qué puede hacer cada
+            uno, permiso por permiso,{" "}
+            <Link to={`/permisos/${cuenta.sujetoVerificadoId}`}>
+              abrí los permisos del sujeto
+            </Link>
+            .
+          </Bajada>
+        ) : null}
         <Tabla>
           <thead>
             <tr>

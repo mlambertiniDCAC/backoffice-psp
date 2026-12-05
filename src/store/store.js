@@ -5,6 +5,7 @@ import altasReducer from "../features/altas/store/altasSlice";
 import cuentasReducer from "../features/cuentas/store/cuentasSlice";
 import usuariosReducer from "../features/usuarios/store/usuariosSlice";
 import usuariosPspReducer from "../features/usuarios-psp/store/usuariosPspSlice";
+import permisosReducer from "../features/permisos/store/permisosSlice";
 
 const appReducer = combineReducers({
   auth: authReducer,
@@ -13,6 +14,7 @@ const appReducer = combineReducers({
   cuentas: cuentasReducer,
   usuarios: usuariosReducer,
   usuariosPsp: usuariosPspReducer,
+  permisos: permisosReducer,
 });
 
 export const rootReducer = (state, action) => {

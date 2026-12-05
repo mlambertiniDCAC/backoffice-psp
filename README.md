@@ -26,7 +26,8 @@ de un shell.
 | **Compliance**          | Bandeja por estado, detalle del legajo, revisión documento por documento, personas, y aceptar / rechazar / bloquear / desbloquear / reiniciar                                                                |
 | **Altas trabadas**      | Cuentas `EN_PROCESO` sin CVU. **Reintentar el alta** (crea la CVU en BIND), **Sincronizar permisos** (no toca el banco), informar un CVU que BIND ya creó, y guardar CUIT y razón social                     |
 | **Cuentas**             | Listado, detalle, alias, baja                                                                                                                                                                                |
-| **Permisos por cuenta** | Vínculos usuario↔cuenta, revocar, re-sincronizar desde el legajo, y la vista de permisos del sujeto                                                                                                          |
+| **Permisos y accesos**  | Permiso por permiso, por usuario y por sujeto: agregar lo que el legajo no trajo y sacar lo que sí trajo, con el estado efectivo de cada uno                                                                 |
+| **Vínculos por cuenta** | Vínculos usuario↔cuenta, revocar, re-sincronizar desde el legajo, y la vista de permisos del sujeto                                                                                                          |
 | **Usuarios**            | Usuarios del realm `psp`: listado con búsqueda y paginado, detalle, y la categoría de identidad (validación biométrica) con su historial y la consulta al proveedor                                          |
 | **Enrollment**          | En la ficha del usuario: en qué punto está (contraseña, compliance, los dos switches del gateway), **Enviar mail de enrollment**, y **Generar token de enrollment**, que devuelve el link sin mandar el mail |
 
@@ -94,12 +95,45 @@ pantalla solo avisa que la acción falló. **El motivo real está en
 pantalla exige cambiar `ms-psp` para mapear el rechazo a un 4xx con el código, y eso
 quedó fuera de alcance por decisión del equipo.
 
-## La sección de Usuarios no es la de Permisos por cuenta
+## Permisos y accesos: lo que se compone y lo que se pierde
+
+`/permisos/:sujetoVerificadoId` (`src/features/permisos/`) es la pantalla con la que se decide,
+permiso por permiso, qué puede hacer cada usuario en un sujeto. Dos capas, porque el backend
+tiene dos:
+
+- **El sujeto** (`sujeto-cvu`, `sujeto-creditos`) habilita. Sin `sujeto-cvu` ningún permiso de
+  usuario sirve, por más otorgado que esté.
+- **Cada usuario** tiene sus permisos, y cada permiso dice qué le exige al sujeto. El catálogo
+  (`GET /v1/admin/permisos/catalogo`) lo publica en `requiere_del_sujeto`: **la lista de permisos
+  vive en ms-psp, no acá**. `src/lib/permisosCatalogo.js` solo les pone nombre en castellano, y un
+  permiso que el backend agregue y el archivo no nombre se muestra con su clave cruda.
+
+El interruptor tiene **tres** estados y no dos, que es lo que hace la pantalla honesta:
+
+| Color    | Qué dice                                                     |
+| -------- | ------------------------------------------------------------ |
+| Verde    | Otorgado y efectivo                                          |
+| Amarillo | Otorgado, pero al sujeto le falta el permiso que lo habilita |
+| Gris     | No otorgado                                                  |
+
+Debajo de cada uno dice de dónde viene: **del legajo**, con el nombre del alcance que lo trajo, o
+**puesto a mano**. Esa diferencia importa por lo siguiente.
+
+**Re-sincronizar desde el legajo borra lo compuesto a mano.** El alta de permisos de ms-psp es de
+reemplazo por `compliance_id`: revoca todo lo activo de ese compliance que no venga en el paquete
+del legajo. Es a propósito —el legajo es la fuente de verdad— pero es una pérdida silenciosa para
+quien operó, así que la pantalla lo avisa arriba, antes de que alguien toque algo.
+
+Un sujeto **sin ningún permiso activo** no tiene `compliance_id` del que colgar uno nuevo y el
+gateway contesta 409. La pantalla lo dice y manda al legajo a aceptar o sincronizar primero, en vez
+de dejar interruptores que fallan al tocarlos.
+
+## La sección de Usuarios no es la de Vínculos por cuenta
 
 Son dos cosas distintas y el menú las separa:
 
-- **Permisos por cuenta** (`/usuarios`, `src/features/usuarios/`) administra **vínculos y
-  permisos de una cuenta CVU**. Su store consume la API de cuentas; no hay ninguna API de
+- **Vínculos por cuenta** (`/usuarios`, `src/features/usuarios/`) administra **vínculos de una
+  cuenta CVU**. Su store consume la API de cuentas; no hay ninguna API de
   usuarios detrás. Antes se llamaba "Usuarios y permisos", que es lo que confundía.
 - **Usuarios** (`/usuarios-psp`, `src/features/usuarios-psp/`) es el **padrón del realm `psp`**:
   mail, nombre, roles, si está habilitado, y si tiene la identidad validada. De ahí se entra al
@@ -287,6 +321,12 @@ src/assets/       los tokens de color, tipografía y radios, y la librería de S
   **en memoria** lo que ya está en pantalla, sin pedir nada. Por eso el segundo
   es instantáneo y el primero tiene botón: el ambiente está limitado y no se le
   pega en cada tecla.
+- **Los permisos se tocan de a uno y se guardan solos.** No hay botón de
+  guardar: cada interruptor es un `PUT` idempotente, así que un doble click o un
+  reintento no rompen nada. Mientras va, ese interruptor queda deshabilitado y
+  los demás siguen vivos. El interruptor nunca se adelanta: dibuja lo que el
+  backend confirmó, así que si el `PUT` falla no hay nada que revertir —aparece
+  el mensaje del gateway arriba y el estado sigue siendo el real.
 - **Los identificadores largos se copian con un botón.** Si el navegador niega el
   portapapeles (contexto no seguro, permiso denegado, iframe sin
   `clipboard-write`), `Copiable` selecciona el texto y lo dice, en vez de que el

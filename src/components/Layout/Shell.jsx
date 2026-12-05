@@ -12,6 +12,7 @@ import {
   FileCheckSVG,
   ListCheckSVG2,
   MultiPersonIcon,
+  PerfilWithCheckSVG,
   SignOutSVG,
   WarningSVG,
 } from "assets/SVGLibrarie";
@@ -21,7 +22,8 @@ const SECCIONES = [
   { to: "/compliance", label: "Compliance", icono: FileCheckSVG },
   { to: "/altas", label: "Altas trabadas", icono: WarningSVG },
   { to: "/cuentas", label: "Cuentas", icono: CardSVG },
-  { to: "/usuarios", label: "Permisos por cuenta", icono: ListCheckSVG2 },
+  { to: "/permisos", label: "Permisos y accesos", icono: PerfilWithCheckSVG },
+  { to: "/usuarios", label: "Vínculos por cuenta", icono: ListCheckSVG2 },
   { to: "/usuarios-psp", label: "Usuarios", icono: MultiPersonIcon },
 ];
 

@@ -15,6 +15,7 @@ import DetalleCuenta from "./features/cuentas/pages/DetalleCuenta";
 import UsuariosYPermisos from "./features/usuarios/pages/UsuariosYPermisos";
 import ListadoUsuarios from "./features/usuarios-psp/pages/ListadoUsuarios";
 import DetalleUsuario from "./features/usuarios-psp/pages/DetalleUsuario";
+import GestionPermisos from "./features/permisos/pages/GestionPermisos";
 
 ensureFonts();
 
@@ -42,6 +43,8 @@ const App = () => {
           <Route path="/cuentas" element={<ListadoCuentas />} />
           <Route path="/cuentas/:cuentaIdExterno" element={<DetalleCuenta />} />
           <Route path="/usuarios" element={<UsuariosYPermisos />} />
+          <Route path="/permisos" element={<GestionPermisos />} />
+          <Route path="/permisos/:sujetoId" element={<GestionPermisos />} />
           <Route path="/usuarios-psp" element={<ListadoUsuarios />} />
           <Route
             path="/usuarios-psp/:usuarioSub"
