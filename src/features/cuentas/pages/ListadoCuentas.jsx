@@ -17,6 +17,7 @@ import {
   Tabla,
   Titulo,
 } from "components/Panel";
+import { tonoDeEstado } from "src/lib/tonos";
 
 const ListadoCuentas = () => {
   const dispatch = useDispatch();
@@ -100,7 +101,9 @@ const ListadoCuentas = () => {
                       <td>{c.titular ?? "—"}</td>
                       <td>{c.cvu ?? "—"}</td>
                       <td>
-                        <Chip>{c.situacion ?? "—"}</Chip>
+                        <Chip $tono={tonoDeEstado(c.situacion)}>
+                          {c.situacion ?? "—"}
+                        </Chip>
                       </td>
                       <td>
                         <Link to={`/cuentas/${c.cuentaIdExterno}`}>Abrir</Link>

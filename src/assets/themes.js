@@ -174,7 +174,7 @@ export const fonts = `
     font-size: 1.75rem; /* 28px */
   }
   &.h1 {
-    font-size: 3.5re; /* 56px */
+    font-size: 3.5rem; /* 56px */
   }
   &.h2 {
     font-size: 3rem; /* 48px */

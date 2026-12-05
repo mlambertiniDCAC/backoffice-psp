@@ -21,6 +21,7 @@ import {
   Tabla,
   Titulo,
 } from "components/Panel";
+import { tonoDeEstado } from "src/lib/tonos";
 
 const ListadoUsuarios = () => {
   const dispatch = useDispatch();
@@ -126,7 +127,11 @@ const ListadoUsuarios = () => {
                       </td>
                       <td>{u.habilitado ? "Sí" : "No"}</td>
                       <td>
-                        <Chip>{etiquetaDeIdentidad(u.identidad)}</Chip>
+                        <Chip
+                          $tono={tonoDeEstado(etiquetaDeIdentidad(u.identidad))}
+                        >
+                          {etiquetaDeIdentidad(u.identidad)}
+                        </Chip>
                       </td>
                       <td>
                         <Link to={`/usuarios-psp/${u.usuarioSub}`}>Abrir</Link>

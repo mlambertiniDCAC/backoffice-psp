@@ -13,6 +13,7 @@ import {
   Tabla,
   Titulo,
 } from "components/Panel";
+import { tonoDeEstado } from "src/lib/tonos";
 
 const BandejaCompliance = () => {
   const dispatch = useDispatch();
@@ -88,16 +89,18 @@ const BandejaCompliance = () => {
                     </td>
                     <td>{f.tipo ?? "—"}</td>
                     <td>
-                      <Chip>{f.estado}</Chip>
+                      <Chip $tono={tonoDeEstado(f.estado)}>{f.estado}</Chip>
                     </td>
                     <td>
                       {f.documentosPorRevisar} de {f.documentosTotal}
                     </td>
                     <td>
                       {f.cuenta ? (
-                        <Chip>{f.cuenta.situacion}</Chip>
+                        <Chip $tono={tonoDeEstado(f.cuenta.situacion)}>
+                          {f.cuenta.situacion}
+                        </Chip>
                       ) : (
-                        <Chip>sin cuenta</Chip>
+                        <Chip $tono="neutro">sin cuenta</Chip>
                       )}
                     </td>
                     <td>{f.fechaCreacion ?? "—"}</td>

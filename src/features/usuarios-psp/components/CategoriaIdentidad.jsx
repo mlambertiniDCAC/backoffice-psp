@@ -18,6 +18,7 @@ import {
   Peligro,
   Tabla,
 } from "components/Panel";
+import { tonoDeEstado } from "src/lib/tonos";
 
 const CategoriaIdentidad = ({ identidad, revocando, onRevocar }) => {
   const estado = estadoDeIdentidad(identidad);
@@ -37,7 +38,9 @@ const CategoriaIdentidad = ({ identidad, revocando, onRevocar }) => {
           <tr>
             <th>Estado</th>
             <td>
-              <Chip>{etiquetaDeIdentidad(identidad)}</Chip>
+              <Chip $tono={tonoDeEstado(etiquetaDeIdentidad(identidad))}>
+                {etiquetaDeIdentidad(identidad)}
+              </Chip>
             </td>
           </tr>
           <tr>
@@ -139,7 +142,9 @@ const CategoriaIdentidad = ({ identidad, revocando, onRevocar }) => {
                   <td>{intento.iniciadaEn ?? "—"}</td>
                   <td>{intento.flujo ?? "—"}</td>
                   <td>
-                    <Chip>{intento.estado ?? "—"}</Chip>
+                    <Chip $tono={tonoDeEstado(intento.estado)}>
+                      {intento.estado ?? "—"}
+                    </Chip>
                   </td>
                   <td>{resultadoDeIntento(intento) ?? "—"}</td>
                   <td>

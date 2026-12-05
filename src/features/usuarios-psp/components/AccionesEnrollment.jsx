@@ -18,15 +18,20 @@ import {
   Panel,
   Tabla,
 } from "components/Panel";
+import { color, radii } from "src/assets/themes";
+import { tonoDeEstado } from "src/lib/tonos";
 
 const Link = styled.code`
   display: block;
   margin: 10px 0;
-  padding: 10px 12px;
-  background: #f3f4f6;
-  border: 1px solid #cbd2e0;
-  border-radius: 6px;
+  padding: 12px 14px;
+  background: ${color.neutral[50]};
+  border: 1px dashed ${color.neutral[300]};
+  border-radius: ${radii.cardInner};
+  color: ${color.blue[800]};
+  font-family: "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 12px;
+  line-height: 1.6;
   word-break: break-all;
 `;
 
@@ -83,7 +88,9 @@ const AccionesEnrollment = ({
             <tr>
               <th>Contraseña</th>
               <td>
-                <Chip>{textoDeContrasena(estado)}</Chip>
+                <Chip $tono={tonoDeEstado(textoDeContrasena(estado))}>
+                  {textoDeContrasena(estado)}
+                </Chip>
               </td>
             </tr>
             <tr>
