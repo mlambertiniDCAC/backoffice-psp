@@ -4,6 +4,7 @@ import { ThemeProvider } from "styled-components";
 import Shell from "components/Layout/Shell";
 import { lightTheme } from "src/assets/themes";
 import { ensureFonts } from "src/lib/ensureFonts";
+import Panorama from "./features/panorama/pages/Panorama";
 import LoginPage from "./features/auth/LoginPage";
 import { selectAutenticado } from "./features/auth/authSlice";
 import BandejaCompliance from "./features/compliance/pages/BandejaCompliance";
@@ -31,7 +32,7 @@ const App = () => {
     <ThemeProvider theme={lightTheme}>
       <Shell>
         <Routes>
-          <Route path="/" element={<Navigate to="/compliance" replace />} />
+          <Route path="/" element={<Panorama />} />
           <Route path="/compliance" element={<BandejaCompliance />} />
           <Route
             path="/compliance/:sujetoVerificadoId"
@@ -46,7 +47,7 @@ const App = () => {
             path="/usuarios-psp/:usuarioSub"
             element={<DetalleUsuario />}
           />
-          <Route path="*" element={<Navigate to="/compliance" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Shell>
     </ThemeProvider>

@@ -17,6 +17,8 @@ import {
   Titulo,
 } from "components/Panel";
 import { tonoDeEstado } from "src/lib/tonos";
+import CargandoTabla from "components/CargandoTabla";
+import Copiable from "components/Copiable";
 
 const UsuariosYPermisos = () => {
   const dispatch = useDispatch();
@@ -56,7 +58,7 @@ const UsuariosYPermisos = () => {
             Ver vínculos
           </Boton>
         </Fila>
-        {cargando ? <p>Cargando…</p> : null}
+        {cargando ? <CargandoTabla columnas={3} filas={3} /> : null}
         <Tabla style={{ marginTop: 12 }}>
           <thead>
             <tr>
@@ -73,7 +75,9 @@ const UsuariosYPermisos = () => {
             ) : (
               vinculos.map((v) => (
                 <tr key={v.usuario_id ?? v.usuarioId}>
-                  <td>{v.usuario_id ?? v.usuarioId}</td>
+                  <td>
+                    <Copiable valor={v.usuario_id ?? v.usuarioId} mono />
+                  </td>
                   <td>
                     <Chip $tono={tonoDeEstado(v.estado)}>
                       {v.estado ?? "—"}

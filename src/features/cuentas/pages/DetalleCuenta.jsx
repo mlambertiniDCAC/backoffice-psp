@@ -20,6 +20,8 @@ import {
 } from "components/Panel";
 import { tonoDeEstado } from "src/lib/tonos";
 import Confirmacion from "components/Confirmacion";
+import Copiable from "components/Copiable";
+import VolverLink from "components/VolverLink";
 
 const DetalleCuenta = () => {
   const { cuentaIdExterno } = useParams();
@@ -42,11 +44,12 @@ const DetalleCuenta = () => {
 
   return (
     <>
+      <VolverLink a="/cuentas">Cuentas</VolverLink>
       <Titulo>Cuenta {cuenta.cuentaIdExterno}</Titulo>
       <Bajada>
         <Chip $tono={tonoDeEstado(cuenta.situacion)}>{cuenta.situacion}</Chip> ·
         sujeto {cuenta.sujetoVerificadoId ?? "—"} · CVU{" "}
-        {cuenta.cvu ?? "sin CVU"}
+        {cuenta.cvu ? <Copiable valor={cuenta.cvu} mono /> : "sin CVU"}
       </Bajada>
 
       {error ? <Aviso $tono="error">{error}</Aviso> : null}

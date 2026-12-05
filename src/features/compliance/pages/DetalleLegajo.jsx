@@ -24,6 +24,7 @@ import {
 } from "components/Panel";
 import { tonoDeEstado } from "src/lib/tonos";
 import Confirmacion from "components/Confirmacion";
+import VolverLink from "components/VolverLink";
 import DocumentoFila from "../components/DocumentoFila";
 
 const ACCIONES_POR_ESTADO = {
@@ -88,6 +89,7 @@ const DetalleLegajo = () => {
 
   return (
     <>
+      <VolverLink a="/compliance">Compliance</VolverLink>
       <Titulo>Legajo {sujetoVerificadoId}</Titulo>
       <Bajada>
         Estado actual: <Chip $tono={tonoDeEstado(estado)}>{estado ?? "—"}</Chip>
