@@ -3,13 +3,14 @@ import PropTypes from "prop-types";
 import styled from "styled-components";
 import { domicilioEnUnaLinea } from "src/lib/identidad";
 import { Aviso, Bajada, Boton, Fila, Panel, Tabla } from "components/Panel";
+import { color, radii } from "src/assets/themes";
 import Confirmacion from "components/Confirmacion";
 
 const Delicado = styled(Panel)`
   margin-top: 36px;
-  border: 1px solid #f0c7a6;
-  border-left: 4px solid #d9822b;
-  background: #fffaf4;
+  border: 1px solid ${color.orange[100]};
+  border-left: 4px solid ${color.orange[500]};
+  background: ${color.orange[0]};
 `;
 
 const Galeria = styled.div`
@@ -21,14 +22,14 @@ const Galeria = styled.div`
   figure {
     margin: 0;
     font-size: 11px;
-    color: #6b7280;
+    color: ${color.neutral[500]};
   }
 
   img {
     display: block;
     max-width: 260px;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
+    border: 1px solid ${color.neutral[150]};
+    border-radius: ${radii.cardInner};
   }
 `;
 

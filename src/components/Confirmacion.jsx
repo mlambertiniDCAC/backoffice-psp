@@ -1,6 +1,7 @@
 import PropTypes from "prop-types";
 import styled from "styled-components";
 import { Boton, Peligro } from "./Panel";
+import { color, radii } from "src/assets/themes";
 
 const TEXTOS = {
   aceptar: {
@@ -71,26 +72,34 @@ const TEXTOS = {
 const Fondo = styled.div`
   position: fixed;
   inset: 0;
-  background: rgba(20, 24, 33, 0.55);
+  background: rgba(21, 51, 70, 0.55);
+  backdrop-filter: blur(2px);
   display: grid;
   place-items: center;
+  padding: 20px;
   z-index: 10;
 `;
 
 const Caja = styled.div`
-  background: #fff;
-  border-radius: 10px;
-  padding: 22px;
-  width: 420px;
+  width: 440px;
+  max-width: 100%;
+  padding: 24px;
+  border-radius: ${radii.card};
+  background: ${color.neutral[0]};
+  box-shadow: 0 24px 60px -20px rgba(21, 51, 70, 0.55);
 
   h2 {
     margin: 0 0 8px;
-    font-size: 16px;
+    font-size: 17px;
+    font-weight: 700;
+    color: ${color.blue[700]};
   }
+
   p {
-    margin: 0 0 18px;
-    font-size: 13px;
-    color: #4b5563;
+    margin: 0 0 20px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: ${color.neutral[600]};
   }
 `;
 

@@ -262,8 +262,32 @@ plataforma origen.
 src/lib/api/      los clientes de apigateway-psp (auth, compliance, cuentas, usuarios)
 src/lib/          adaptadores de dominio, vocabulario de identidad, constantes, axios, storage
 src/features/     compliance · altas · cuentas · usuarios · usuarios-psp (páginas + store)
-src/components/   primitivas de UI y el modal de confirmación
+src/components/   primitivas de UI, la marca y el modal de confirmación
+src/assets/       los tokens de color, tipografía y radios, y la librería de SVGs
 ```
+
+## Cómo se ve
+
+La piel sale de los mismos tokens que `gestor-cuentas-mfe`: `src/assets/themes.js`
+viene de ahí y es idéntico en los dos repos, así que el back-office y el front del
+cliente se ven de la misma familia aunque no compartan código.
+
+- **Color.** Azul `lightBlue[500]` para la acción primaria, `blue[700]` para los
+  títulos, `blue[800..900]` para el lateral, rojo para lo destructivo y la escala
+  `neutral` para las superficies. **No se escriben hexadecimales en `src/`**: todo
+  sale de `color`, `radii` y `layout`.
+- **Tipografía.** Lato, que `index.html` trae para el standalone y `ensureFonts()`
+  inyecta cuando la app va embebida por Module Federation.
+- **El `ThemeProvider`** se monta en `App.jsx` con `lightTheme`, así que los
+  componentes compartidos que leen el theme (`Button`, `Typography`, `Form/*`,
+  `Modal`) funcionan. Las primitivas de `Panel.jsx` **no** dependen del provider:
+  importan los tokens directo, para que una página se pueda renderizar sola en un
+  test sin envolverla.
+- **Los `Chip` de estado se colorean solos** con `tonoDeEstado()` (`src/lib/tonos.js`):
+  verde lo resuelto, ámbar lo que está en curso, rojo lo rechazado o revocado, gris
+  lo que no empezó. Toma tanto el código crudo del backend (`en_revision`, `ACTIVA`)
+  como la etiqueta ya traducida ("Validación en curso"). **Un estado que no está en
+  la tabla cae en el tono por defecto**, así que sumar estados no rompe nada.
 
 ## Tests
 

@@ -22,6 +22,7 @@ import {
   Tabla,
   Titulo,
 } from "components/Panel";
+import { tonoDeEstado } from "src/lib/tonos";
 import Confirmacion from "components/Confirmacion";
 import DocumentoFila from "../components/DocumentoFila";
 
@@ -89,7 +90,7 @@ const DetalleLegajo = () => {
     <>
       <Titulo>Legajo {sujetoVerificadoId}</Titulo>
       <Bajada>
-        Estado actual: <Chip>{estado ?? "—"}</Chip>
+        Estado actual: <Chip $tono={tonoDeEstado(estado)}>{estado ?? "—"}</Chip>
         {refDerivada ? ` · ref externa ${refDerivada}` : null}
       </Bajada>
 

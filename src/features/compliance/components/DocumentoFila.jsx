@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { ESTADOS_DOCUMENTO_REVISION } from "src/lib/constants";
 import { nombreDeTipoDocumento } from "src/lib/adaptadores";
 import { Boton, Chip, Fila } from "components/Panel";
+import { tonoDeEstado } from "src/lib/tonos";
 
 const DocumentoFila = ({ documento, onRevisar }) => {
   const [estado, setEstado] = useState("");
@@ -17,7 +18,9 @@ const DocumentoFila = ({ documento, onRevisar }) => {
           "—"}
       </td>
       <td>
-        <Chip>{documento.estado ?? "—"}</Chip>
+        <Chip $tono={tonoDeEstado(documento.estado)}>
+          {documento.estado ?? "—"}
+        </Chip>
       </td>
       <td>
         {documento.multimedia?.url || documento.url ? (

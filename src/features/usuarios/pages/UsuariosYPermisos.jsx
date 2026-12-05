@@ -16,6 +16,7 @@ import {
   Tabla,
   Titulo,
 } from "components/Panel";
+import { tonoDeEstado } from "src/lib/tonos";
 
 const UsuariosYPermisos = () => {
   const dispatch = useDispatch();
@@ -74,7 +75,9 @@ const UsuariosYPermisos = () => {
                 <tr key={v.usuario_id ?? v.usuarioId}>
                   <td>{v.usuario_id ?? v.usuarioId}</td>
                   <td>
-                    <Chip>{v.estado ?? "—"}</Chip>
+                    <Chip $tono={tonoDeEstado(v.estado)}>
+                      {v.estado ?? "—"}
+                    </Chip>
                   </td>
                   <td>
                     <Boton

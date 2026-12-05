@@ -18,6 +18,7 @@ import {
   Tabla,
   Titulo,
 } from "components/Panel";
+import { tonoDeEstado } from "src/lib/tonos";
 import Confirmacion from "components/Confirmacion";
 
 const DetalleCuenta = () => {
@@ -43,8 +44,9 @@ const DetalleCuenta = () => {
     <>
       <Titulo>Cuenta {cuenta.cuentaIdExterno}</Titulo>
       <Bajada>
-        <Chip>{cuenta.situacion}</Chip> · sujeto{" "}
-        {cuenta.sujetoVerificadoId ?? "—"} · CVU {cuenta.cvu ?? "sin CVU"}
+        <Chip $tono={tonoDeEstado(cuenta.situacion)}>{cuenta.situacion}</Chip> ·
+        sujeto {cuenta.sujetoVerificadoId ?? "—"} · CVU{" "}
+        {cuenta.cvu ?? "sin CVU"}
       </Bajada>
 
       {error ? <Aviso $tono="error">{error}</Aviso> : null}
@@ -138,7 +140,9 @@ const DetalleCuenta = () => {
                   <td>{v.usuario_id ?? v.usuarioId}</td>
                   <td>{v.origen ?? "—"}</td>
                   <td>
-                    <Chip>{v.estado ?? "—"}</Chip>
+                    <Chip $tono={tonoDeEstado(v.estado)}>
+                      {v.estado ?? "—"}
+                    </Chip>
                   </td>
                   <td>{v.fecha_creacion ?? "—"}</td>
                   <td>
