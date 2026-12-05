@@ -261,10 +261,36 @@ plataforma origen.
 ```
 src/lib/api/      los clientes de apigateway-psp (auth, compliance, cuentas, usuarios)
 src/lib/          adaptadores de dominio, vocabulario de identidad, constantes, axios, storage
-src/features/     compliance · altas · cuentas · usuarios · usuarios-psp (páginas + store)
+src/features/     panorama · compliance · altas · cuentas · usuarios · usuarios-psp
 src/components/   primitivas de UI, la marca y el modal de confirmación
 src/assets/       los tokens de color, tipografía y radios, y la librería de SVGs
 ```
+
+## Cómo se usa
+
+- **El Panorama es la pantalla de entrada** (`/`). Dice qué está esperando a
+  alguien —legajos en revisión, altas trabadas, cuentas en proceso— y cada número
+  abre su pantalla. Trae de una los cuatro listados, así que es también el lugar
+  donde primero se nota si el gateway no responde.
+- **La cuenta regresiva de la sesión, en el lateral.** La sesión admin se cae
+  sola a los ~5 minutos y el refresh no funciona (más abajo está el porqué). El
+  reloj avisa en el último minuto. Como el login es opaco y no dice cuándo vence,
+  el arranque se guarda en `localStorage` al entrar: por eso sobrevive a un F5.
+  `DURACION_SESION_MS` es la constante de respaldo; si el login algún día
+  devuelve `expires_in`, `duracionDeSesion()` lo prefiere.
+- **Las filas de Compliance, Cuentas y Usuarios se abren con un click en
+  cualquier parte.** El "Abrir" del final no se sacó: es el camino accesible, y
+  un `<tr>` con `role="link"` rompería la semántica de la tabla. Un click sobre
+  un botón de adentro no navega.
+- **Dos búsquedas que no son lo mismo.** El buscador de Usuarios va al backend
+  (mínimo 4 caracteres, paginado); el `FiltroTabla` de Compliance y Altas filtra
+  **en memoria** lo que ya está en pantalla, sin pedir nada. Por eso el segundo
+  es instantáneo y el primero tiene botón: el ambiente está limitado y no se le
+  pega en cada tecla.
+- **Los identificadores largos se copian con un botón.** Si el navegador niega el
+  portapapeles (contexto no seguro, permiso denegado, iframe sin
+  `clipboard-write`), `Copiable` selecciona el texto y lo dice, en vez de que el
+  click no haga nada.
 
 ## Cómo se ve
 

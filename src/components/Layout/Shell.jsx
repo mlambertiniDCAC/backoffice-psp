@@ -4,9 +4,11 @@ import { NavLink } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { logout } from "src/features/auth/authSlice";
 import Marca from "components/Marca";
+import RelojDeSesion from "components/RelojDeSesion";
 import { color, layout, radii } from "src/assets/themes";
 import {
   CardSVG,
+  HomeSVG,
   FileCheckSVG,
   ListCheckSVG2,
   MultiPersonIcon,
@@ -15,6 +17,7 @@ import {
 } from "assets/SVGLibrarie";
 
 const SECCIONES = [
+  { to: "/", label: "Panorama", icono: HomeSVG, exacto: true },
   { to: "/compliance", label: "Compliance", icono: FileCheckSVG },
   { to: "/altas", label: "Altas trabadas", icono: WarningSVG },
   { to: "/cuentas", label: "Cuentas", icono: CardSVG },
@@ -167,13 +170,14 @@ const Shell = ({ children }) => {
           <Marca chica claro bajada="Back-office PSP" />
         </Encabezado>
         <Rubro>Operación</Rubro>
-        {SECCIONES.map(({ to, label, icono: Icono }) => (
-          <Link key={to} to={to}>
+        {SECCIONES.map(({ to, label, icono: Icono, exacto }) => (
+          <Link key={to} to={to} end={exacto}>
             <Icono width="18" height="18" fill="currentColor" />
             {label}
           </Link>
         ))}
         <Pie>
+          <RelojDeSesion />
           <Ambiente>
             <strong>Gateway</strong>
             {gateway()}

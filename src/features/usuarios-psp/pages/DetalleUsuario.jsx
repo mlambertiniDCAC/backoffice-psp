@@ -16,6 +16,8 @@ import AccionesEnrollment from "../components/AccionesEnrollment";
 import CategoriaIdentidad from "../components/CategoriaIdentidad";
 import ConsultaProveedor from "../components/ConsultaProveedor";
 import ModalRevocar from "../components/ModalRevocar";
+import Copiable from "components/Copiable";
+import VolverLink from "components/VolverLink";
 import { Aviso, Bajada, Chip, Panel, Tabla, Titulo } from "components/Panel";
 
 const DetalleUsuario = () => {
@@ -55,6 +57,7 @@ const DetalleUsuario = () => {
 
   return (
     <>
+      <VolverLink a="/usuarios-psp">Usuarios</VolverLink>
       <Titulo>{usuario.mail ?? usuario.usuarioSub}</Titulo>
       <Bajada>
         {nombre || "Sin nombre cargado"} ·{" "}
@@ -69,7 +72,9 @@ const DetalleUsuario = () => {
           <tbody>
             <tr>
               <th>Mail</th>
-              <td>{usuario.mail ?? "—"}</td>
+              <td>
+                <Copiable valor={usuario.mail} />
+              </td>
             </tr>
             <tr>
               <th>Nombre</th>
@@ -79,7 +84,9 @@ const DetalleUsuario = () => {
               <th title="Identificador del usuario en el realm psp. No cambia nunca, a diferencia del mail.">
                 Sub
               </th>
-              <td>{usuario.usuarioSub ?? "—"}</td>
+              <td>
+                <Copiable valor={usuario.usuarioSub} mono />
+              </td>
             </tr>
             <tr>
               <th>Roles</th>

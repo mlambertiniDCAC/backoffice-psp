@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   cargarTrabadas,
@@ -7,7 +7,20 @@ import {
   reintentarAlta,
   sincronizar,
 } from "../store/altasSlice";
-import { Aviso, Bajada, Chip, Panel, Tabla, Titulo } from "components/Panel";
+import {
+  Aviso,
+  Bajada,
+  Chip,
+  Fila,
+  Panel,
+  Tabla,
+  Titulo,
+} from "components/Panel";
+import { filtrarPorTexto } from "src/lib/filtrar";
+import CargandoTabla from "components/CargandoTabla";
+import FiltroTabla from "components/FiltroTabla";
+import Vacio from "components/Vacio";
+import { CheckCircleFilledSVG } from "assets/SVGLibrarie";
 import Confirmacion from "components/Confirmacion";
 import AccionesAlta from "../components/AccionesAlta";
 
@@ -15,10 +28,25 @@ const AltasTrabadas = () => {
   const dispatch = useDispatch();
   const { trabadas, cargando, error } = useSelector((s) => s.altas);
   const [confirmar, setConfirmar] = useState(null);
+  const [filtro, setFiltro] = useState("");
 
   useEffect(() => {
     dispatch(cargarTrabadas());
   }, [dispatch]);
+
+  const visibles = useMemo(
+    () =>
+      filtrarPorTexto(trabadas, filtro, (c) => [
+        c.refExterna,
+        c.legajo?.refExterna,
+        c.clientId,
+        c.cuentaIdExterno,
+        c.sujetoVerificadoId,
+        c.cuit,
+        c.titular,
+      ]),
+    [trabadas, filtro]
+  );
 
   const ejecutar = () => {
     if (!confirmar) return;
@@ -37,11 +65,42 @@ const AltasTrabadas = () => {
 
       {error ? <Aviso $tono="error">{error}</Aviso> : null}
 
+      {trabadas.length > 0 ? (
+        <Panel>
+          <Fila>
+            <FiltroTabla
+              valor={filtro}
+              alCambiar={setFiltro}
+              etiqueta="Filtrar altas trabadas"
+              marcador="Ref externa, client id, CUIT, titular…"
+              mostradas={visibles.length}
+              total={trabadas.length}
+            />
+          </Fila>
+        </Panel>
+      ) : null}
+
       <Panel>
         {cargando ? (
-          <p>Cargando…</p>
+          <CargandoTabla columnas={6} filas={4} />
         ) : trabadas.length === 0 ? (
-          <p>No hay altas trabadas.</p>
+          <Vacio
+            icono={
+              <CheckCircleFilledSVG
+                width="30"
+                height="30"
+                fill="currentColor"
+              />
+            }
+            titulo="No hay altas trabadas"
+          >
+            Todas las cuentas en proceso tienen su CVU. Si esperabas una acá,
+            revisá que la cuenta siga en EN_PROCESO.
+          </Vacio>
+        ) : visibles.length === 0 ? (
+          <Vacio icono={null} titulo={`Ninguna coincide con “${filtro}”`}>
+            Probá con menos texto, o limpiá el filtro.
+          </Vacio>
         ) : (
           <Tabla>
             <thead>
@@ -55,7 +114,7 @@ const AltasTrabadas = () => {
               </tr>
             </thead>
             <tbody>
-              {trabadas.map((c) => {
+              {visibles.map((c) => {
                 const refExterna = c.refExterna ?? c.legajo?.refExterna ?? null;
                 return (
                   <tr key={c.cuentaIdExterno}>
