@@ -76,11 +76,14 @@ const ConsultaProveedor = ({
 
   return (
     <Delicado>
-      <h2>Consultar los datos que no guardamos</h2>
+      <h2>Los datos que 4i tiene de esta persona</h2>
       <Bajada>
-        El domicilio, la fecha de nacimiento, el score del cotejo facial, la
-        vigencia del documento y las fotos no están en ninguna base nuestra: se
-        le piden a 4i en el momento y no se persisten. Son datos personales y
+        El score del cotejo facial, la vigencia del documento y las fotos no
+        están en ninguna base nuestra: se le piden a 4i en el momento y no se
+        persisten. El domicilio y la fecha de nacimiento sí quedan guardados,
+        pero en el legajo de compliance de la persona y no acá: los copia la
+        validación de identidad cuando cierra bien, así que lo que se ve en esta
+        pantalla puede ser más nuevo que lo guardado. Son datos personales y
         biométricos de la persona, y cada consulta queda auditada con el usuario
         que la hizo. Se consultan sobre la última validación cerrada de la
         persona.

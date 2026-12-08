@@ -49,7 +49,7 @@ const TEXTOS = {
   consultarIdentidadProveedor: {
     titulo: "Consultar los datos de identidad a 4i",
     cuerpo:
-      "Esto le pide a 4i datos personales de la persona que no guardamos: domicilio, fecha de nacimiento, score del cotejo facial y vigencia del documento. La consulta queda auditada con tu usuario.",
+      "Esto le pide a 4i datos personales de la persona: domicilio, fecha de nacimiento, score del cotejo facial y vigencia del documento. El score y la vigencia no se guardan en ninguna base nuestra; el domicilio y la fecha de nacimiento viven en el legajo de compliance, copiados cuando la validación cerró. La consulta queda auditada con tu usuario.",
   },
   traerImagenesIdentidad: {
     titulo: "Traer las fotos de la validación",
