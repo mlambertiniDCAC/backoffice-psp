@@ -26,13 +26,21 @@ describe("DocumentoFila", () => {
 
   it("cae al código cuando el tipo no trae nombre", () => {
     expect(
-      tipoRenderizado({ id: 2, tipo: { codigo: "ESTATUTO" }, estado: "en_revision" })
+      tipoRenderizado({
+        id: 2,
+        tipo: { codigo: "ESTATUTO" },
+        estado: "en_revision",
+      })
     ).toBe("ESTATUTO");
   });
 
   it("sigue mostrando el tipo cuando viene como texto", () => {
     expect(
-      tipoRenderizado({ id: 3, tipo: "Constancia de CUIT", estado: "en_revision" })
+      tipoRenderizado({
+        id: 3,
+        tipo: "Constancia de CUIT",
+        estado: "en_revision",
+      })
     ).toBe("Constancia de CUIT");
   });
 

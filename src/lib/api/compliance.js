@@ -173,11 +173,17 @@ export const publicarContrato = async (contratoId) => {
   return unwrap(respuesta);
 };
 
-export const aceptarCompliance = async (refExterna, cuit, name) => {
-  const respuesta = await axiosInstance.post(`${base}/${refExterna}/aceptar`, {
-    cuit,
-    name,
-  });
+// Toma el `sujeto_verificado_id`, como el resto de las rutas de administración. La ruta por
+// referencia externa es `/aceptar/externo` y la usa quien llega con el id de la plataforma
+// origen; un sujeto que nace en la PSP no tiene ninguna.
+export const aceptarCompliance = async (sujetoVerificadoId, cuit, name) => {
+  const respuesta = await axiosInstance.post(
+    `${base}/${sujetoVerificadoId}/aceptar`,
+    {
+      cuit,
+      name,
+    }
+  );
   return unwrap(respuesta);
 };
 
@@ -222,9 +228,12 @@ export const reiniciarCompliance = async (sujetoVerificadoId) => {
   return unwrap(respuesta);
 };
 
+// Los tres flujos que la llaman —reintentar un alta trabada, sincronizar permisos y
+// re-sincronizar desde el legajo— parten de una cuenta CVU, así que tienen la referencia
+// externa. Por eso van por la ruta `/externo`, que la resuelve contra ms-compliance.
 export const sincronizarPermisos = async (refExterna, datos) => {
   const respuesta = await axiosInstance.post(
-    `${base}/${refExterna}/permisos/sincronizar`,
+    `${base}/${refExterna}/permisos/sincronizar/externo`,
     datos ?? {}
   );
   return unwrap(respuesta);

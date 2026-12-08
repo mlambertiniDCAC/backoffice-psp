@@ -21,6 +21,11 @@ import {
   Tabla,
   Titulo,
 } from "components/Panel";
+import { tonoDeEstado } from "src/lib/tonos";
+import CargandoTabla from "components/CargandoTabla";
+import FilaNavegable from "components/FilaNavegable";
+import Vacio from "components/Vacio";
+import { MultiPersonIcon } from "assets/SVGLibrarie";
 
 const ListadoUsuarios = () => {
   const dispatch = useDispatch();
@@ -88,7 +93,7 @@ const ListadoUsuarios = () => {
 
       <Panel>
         {cargando ? (
-          <p>Cargando…</p>
+          <CargandoTabla columnas={5} filas={6} />
         ) : (
           <>
             <Tabla>
@@ -105,11 +110,29 @@ const ListadoUsuarios = () => {
               <tbody>
                 {lista.length === 0 ? (
                   <tr>
-                    <td colSpan={6}>Sin usuarios para mostrar.</td>
+                    <td colSpan={6}>
+                      <Vacio
+                        icono={
+                          <MultiPersonIcon
+                            width="30"
+                            height="30"
+                            fill="currentColor"
+                          />
+                        }
+                        titulo="Sin usuarios para mostrar."
+                      >
+                        {texto
+                          ? "Ningún usuario coincide con la búsqueda."
+                          : "El listado llegó vacío."}
+                      </Vacio>
+                    </td>
                   </tr>
                 ) : (
                   lista.map((u) => (
-                    <tr key={u.usuarioSub}>
+                    <FilaNavegable
+                      key={u.usuarioSub}
+                      a={`/usuarios-psp/${u.usuarioSub}`}
+                    >
                       <td>{u.mail ?? "—"}</td>
                       <td>
                         {[u.nombre, u.apellido].filter(Boolean).join(" ") ||
@@ -126,12 +149,16 @@ const ListadoUsuarios = () => {
                       </td>
                       <td>{u.habilitado ? "Sí" : "No"}</td>
                       <td>
-                        <Chip>{etiquetaDeIdentidad(u.identidad)}</Chip>
+                        <Chip
+                          $tono={tonoDeEstado(etiquetaDeIdentidad(u.identidad))}
+                        >
+                          {etiquetaDeIdentidad(u.identidad)}
+                        </Chip>
                       </td>
                       <td>
                         <Link to={`/usuarios-psp/${u.usuarioSub}`}>Abrir</Link>
                       </td>
-                    </tr>
+                    </FilaNavegable>
                   ))
                 )}
               </tbody>

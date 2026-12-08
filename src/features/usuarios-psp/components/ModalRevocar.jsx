@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import styled from "styled-components";
 import Modal from "components/Modal/Modal";
 import { Boton, Peligro } from "components/Panel";
+import { color, radii } from "src/assets/themes";
 
 const LARGO_MAXIMO_MOTIVO = 500;
 
@@ -10,7 +11,7 @@ const Cuerpo = styled.div`
   padding: 0 28px 24px;
   width: 420px;
   font-size: 13px;
-  color: #4b5563;
+  color: ${color.neutral[600]};
 
   p {
     margin: 0 0 14px;
@@ -20,7 +21,7 @@ const Cuerpo = styled.div`
     display: block;
     margin-bottom: 6px;
     font-weight: 600;
-    color: #1f2430;
+    color: ${color.neutral[700]};
   }
 `;
 
@@ -28,11 +29,18 @@ const Motivo = styled.textarea`
   width: 100%;
   min-height: 90px;
   padding: 10px 12px;
-  border: 1px solid #cbd2e0;
-  border-radius: 6px;
+  border: 1px solid ${color.neutral[200]};
+  border-radius: ${radii.cardInner};
+  color: ${color.inputText};
   font: inherit;
   resize: vertical;
   box-sizing: border-box;
+
+  &:focus {
+    border-color: ${color.lightBlue[500]};
+    outline: none;
+    box-shadow: 0 0 0 3px ${color.lightBlue[50]};
+  }
 `;
 
 const Acciones = styled.div`

@@ -21,13 +21,14 @@ de un shell.
 
 ## Qué hace
 
-| Sección                 | Qué resuelve                                                                                                                                                                             |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Compliance**          | Bandeja por estado, detalle del legajo, revisión documento por documento, personas, y aceptar / rechazar / bloquear / desbloquear / reiniciar                                            |
-| **Altas trabadas**      | Cuentas `EN_PROCESO` sin CVU. **Reintentar el alta** (crea la CVU en BIND), **Sincronizar permisos** (no toca el banco), informar un CVU que BIND ya creó, y guardar CUIT y razón social |
-| **Cuentas**             | Listado, detalle, alias, baja                                                                                                                                                            |
-| **Permisos por cuenta** | Vínculos usuario↔cuenta, revocar, re-sincronizar desde el legajo, y la vista de permisos del sujeto                                                                                      |
-| **Usuarios**            | Usuarios del realm `psp`: listado con búsqueda y paginado, detalle, y la categoría de identidad (validación biométrica) con su historial y la consulta al proveedor                      |
+| Sección                 | Qué resuelve                                                                                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Compliance**          | Bandeja por estado, detalle del legajo, revisión documento por documento, personas, y aceptar / rechazar / bloquear / desbloquear / reiniciar                                                                |
+| **Altas trabadas**      | Cuentas `EN_PROCESO` sin CVU. **Reintentar el alta** (crea la CVU en BIND), **Sincronizar permisos** (no toca el banco), informar un CVU que BIND ya creó, y guardar CUIT y razón social                     |
+| **Cuentas**             | Listado, detalle, alias, baja                                                                                                                                                                                |
+| **Permisos por cuenta** | Vínculos usuario↔cuenta, revocar, re-sincronizar desde el legajo, y la vista de permisos del sujeto                                                                                                          |
+| **Usuarios**            | Usuarios del realm `psp`: listado con búsqueda y paginado, detalle, y la categoría de identidad (validación biométrica) con su historial y la consulta al proveedor                                          |
+| **Enrollment**          | En la ficha del usuario: en qué punto está (contraseña, compliance, los dos switches del gateway), **Enviar mail de enrollment**, y **Generar token de enrollment**, que devuelve el link sin mandar el mail |
 
 ## Lo que hay que saber antes de usarlo
 
@@ -53,6 +54,17 @@ de un shell.
   sin recargar la página. Ojo que el login está limitado a **10 por minuto para todo
   el ambiente**: una sesión que muere cada 5 minutos consume ese presupuesto rápido.
 
+- **"Generar token de enrollment" es un generador de tomas de cuenta.** Devuelve el
+  link con el que se crea la contraseña de esa persona: quien lo tenga entra como
+  ella. El gateway lo deja apagado por default (`PSP_LINK_CONTRASENA_ADMIN`) y, con la
+  ruta apagada, el botón aparece deshabilitado y la ficha dice por qué. Cada link
+  generado queda en el log del gateway con el `sub`, a nivel `warn`. El botón pide
+  confirmación y el link se muestra una sola vez, con un botón para ocultarlo.
+- **"Enviar mail de enrollment" sí avisa si el mail no salió.** El reenvío público del
+  gateway contesta `202` siempre a propósito; esta ruta, que exige sesión admin,
+  devuelve `503` cuando el envío falla. Si el dominio de envío no está verificado en
+  Resend, el proveedor solo entrega a la casilla del dueño de la cuenta: ahí es donde
+  se ve.
 - **El dominio del deploy tiene que estar en `CORS_ORIGINS` del gateway.** La
   comparación es exacta, sin comodines, y cada preview de Vercel tiene dominio
   propio. Es lo primero a revisar si "no anda".
@@ -249,9 +261,59 @@ plataforma origen.
 ```
 src/lib/api/      los clientes de apigateway-psp (auth, compliance, cuentas, usuarios)
 src/lib/          adaptadores de dominio, vocabulario de identidad, constantes, axios, storage
-src/features/     compliance · altas · cuentas · usuarios · usuarios-psp (páginas + store)
-src/components/   primitivas de UI y el modal de confirmación
+src/features/     panorama · compliance · altas · cuentas · usuarios · usuarios-psp
+src/components/   primitivas de UI, la marca y el modal de confirmación
+src/assets/       los tokens de color, tipografía y radios, y la librería de SVGs
 ```
+
+## Cómo se usa
+
+- **El Panorama es la pantalla de entrada** (`/`). Dice qué está esperando a
+  alguien —legajos en revisión, altas trabadas, cuentas en proceso— y cada número
+  abre su pantalla. Trae de una los cuatro listados, así que es también el lugar
+  donde primero se nota si el gateway no responde.
+- **La cuenta regresiva de la sesión, en el lateral.** La sesión admin se cae
+  sola a los ~5 minutos y el refresh no funciona (más abajo está el porqué). El
+  reloj avisa en el último minuto. Como el login es opaco y no dice cuándo vence,
+  el arranque se guarda en `localStorage` al entrar: por eso sobrevive a un F5.
+  `DURACION_SESION_MS` es la constante de respaldo; si el login algún día
+  devuelve `expires_in`, `duracionDeSesion()` lo prefiere.
+- **Las filas de Compliance, Cuentas y Usuarios se abren con un click en
+  cualquier parte.** El "Abrir" del final no se sacó: es el camino accesible, y
+  un `<tr>` con `role="link"` rompería la semántica de la tabla. Un click sobre
+  un botón de adentro no navega.
+- **Dos búsquedas que no son lo mismo.** El buscador de Usuarios va al backend
+  (mínimo 4 caracteres, paginado); el `FiltroTabla` de Compliance y Altas filtra
+  **en memoria** lo que ya está en pantalla, sin pedir nada. Por eso el segundo
+  es instantáneo y el primero tiene botón: el ambiente está limitado y no se le
+  pega en cada tecla.
+- **Los identificadores largos se copian con un botón.** Si el navegador niega el
+  portapapeles (contexto no seguro, permiso denegado, iframe sin
+  `clipboard-write`), `Copiable` selecciona el texto y lo dice, en vez de que el
+  click no haga nada.
+
+## Cómo se ve
+
+La piel sale de los mismos tokens que `gestor-cuentas-mfe`: `src/assets/themes.js`
+viene de ahí y es idéntico en los dos repos, así que el back-office y el front del
+cliente se ven de la misma familia aunque no compartan código.
+
+- **Color.** Azul `lightBlue[500]` para la acción primaria, `blue[700]` para los
+  títulos, `blue[800..900]` para el lateral, rojo para lo destructivo y la escala
+  `neutral` para las superficies. **No se escriben hexadecimales en `src/`**: todo
+  sale de `color`, `radii` y `layout`.
+- **Tipografía.** Lato, que `index.html` trae para el standalone y `ensureFonts()`
+  inyecta cuando la app va embebida por Module Federation.
+- **El `ThemeProvider`** se monta en `App.jsx` con `lightTheme`, así que los
+  componentes compartidos que leen el theme (`Button`, `Typography`, `Form/*`,
+  `Modal`) funcionan. Las primitivas de `Panel.jsx` **no** dependen del provider:
+  importan los tokens directo, para que una página se pueda renderizar sola en un
+  test sin envolverla.
+- **Los `Chip` de estado se colorean solos** con `tonoDeEstado()` (`src/lib/tonos.js`):
+  verde lo resuelto, ámbar lo que está en curso, rojo lo rechazado o revocado, gris
+  lo que no empezó. Toma tanto el código crudo del backend (`en_revision`, `ACTIVA`)
+  como la etiqueta ya traducida ("Validación en curso"). **Un estado que no está en
+  la tabla cae en el tono por defecto**, así que sumar estados no rompe nada.
 
 ## Tests
 

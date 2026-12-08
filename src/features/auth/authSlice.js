@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { authStorage } from "src/lib/authStorage";
 import { loginAdmin, cerrarSesion } from "src/lib/api/auth";
 import { getApiErrorMessage } from "src/lib/apiError";
+import { duracionDeSesion } from "src/lib/sesion";
 
 export const login = createAsyncThunk(
   "auth/login",
@@ -28,8 +29,12 @@ export const logout = createAsyncThunk("auth/logout", async () => {
   }
 });
 
+const guardada = authStorage.getSesion();
+
 const estadoInicial = {
   token: authStorage.getToken(),
+  iniciadaEn: guardada.iniciadaEn,
+  duracionMs: guardada.duracionMs,
   cargando: false,
   error: null,
 };
@@ -44,6 +49,8 @@ const authSlice = createSlice({
     sesionVencida: (state) => {
       authStorage.clear();
       state.token = null;
+      state.iniciadaEn = null;
+      state.duracionMs = null;
       state.error =
         "La sesión venció y no se pudo renovar. Volvé a entrar — ojo que el login está limitado a 10 por minuto para todo el ambiente.";
     },
@@ -56,9 +63,16 @@ const authSlice = createSlice({
       })
       .addCase(login.fulfilled, (state, action) => {
         const token = action.payload?.token ?? null;
+        const iniciadaEn = Date.now();
+        const duracionMs = duracionDeSesion(action.payload);
         state.cargando = false;
         state.token = token;
-        if (token) authStorage.setToken(token);
+        state.iniciadaEn = token ? iniciadaEn : null;
+        state.duracionMs = token ? duracionMs : null;
+        if (token) {
+          authStorage.setToken(token);
+          authStorage.setSesion({ iniciadaEn, duracionMs });
+        }
       })
       .addCase(login.rejected, (state, action) => {
         state.cargando = false;
@@ -66,6 +80,8 @@ const authSlice = createSlice({
       })
       .addCase(logout.fulfilled, (state) => {
         state.token = null;
+        state.iniciadaEn = null;
+        state.duracionMs = null;
         state.error = null;
       });
   },
@@ -74,5 +90,10 @@ const authSlice = createSlice({
 export const { limpiarError, sesionVencida } = authSlice.actions;
 
 export const selectAutenticado = (state) => Boolean(state.auth.token);
+
+export const selectSesion = (state) => ({
+  iniciadaEn: state.auth.iniciadaEn,
+  duracionMs: state.auth.duracionMs,
+});
 
 export default authSlice.reducer;

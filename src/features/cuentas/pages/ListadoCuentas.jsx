@@ -17,6 +17,12 @@ import {
   Tabla,
   Titulo,
 } from "components/Panel";
+import { tonoDeEstado } from "src/lib/tonos";
+import CargandoTabla from "components/CargandoTabla";
+import FilaNavegable from "components/FilaNavegable";
+import Copiable from "components/Copiable";
+import Vacio from "components/Vacio";
+import { CardSVG } from "assets/SVGLibrarie";
 
 const ListadoCuentas = () => {
   const dispatch = useDispatch();
@@ -69,7 +75,14 @@ const ListadoCuentas = () => {
 
       <Panel>
         {cargando ? (
-          <p>Cargando…</p>
+          <CargandoTabla columnas={7} filas={6} />
+        ) : lista.length === 0 ? (
+          <Vacio
+            icono={<CardSVG width="34" height="22" fill="currentColor" />}
+            titulo="Sin cuentas para mostrar"
+          >
+            Si filtraste por ref externa, probá con “Limpiar”.
+          </Vacio>
         ) : (
           <>
             <Tabla>
@@ -86,28 +99,31 @@ const ListadoCuentas = () => {
                 </tr>
               </thead>
               <tbody>
-                {visibles.length === 0 ? (
-                  <tr>
-                    <td colSpan={8}>Sin cuentas.</td>
-                  </tr>
-                ) : (
-                  visibles.map((c) => (
-                    <tr key={c.cuentaIdExterno}>
-                      <td>{c.cuentaIdExterno}</td>
-                      <td>{c.sujetoVerificadoId ?? "—"}</td>
-                      <td>{c.refExterna ?? "—"}</td>
-                      <td>{c.cuit ?? "—"}</td>
-                      <td>{c.titular ?? "—"}</td>
-                      <td>{c.cvu ?? "—"}</td>
-                      <td>
-                        <Chip>{c.situacion ?? "—"}</Chip>
-                      </td>
-                      <td>
-                        <Link to={`/cuentas/${c.cuentaIdExterno}`}>Abrir</Link>
-                      </td>
-                    </tr>
-                  ))
-                )}
+                {visibles.map((c) => (
+                  <FilaNavegable
+                    key={c.cuentaIdExterno}
+                    a={`/cuentas/${c.cuentaIdExterno}`}
+                  >
+                    <td>
+                      <Copiable valor={c.cuentaIdExterno} mono />
+                    </td>
+                    <td>{c.sujetoVerificadoId ?? "—"}</td>
+                    <td>{c.refExterna ?? "—"}</td>
+                    <td>{c.cuit ?? "—"}</td>
+                    <td>{c.titular ?? "—"}</td>
+                    <td>
+                      <Copiable valor={c.cvu} mono />
+                    </td>
+                    <td>
+                      <Chip $tono={tonoDeEstado(c.situacion)}>
+                        {c.situacion ?? "—"}
+                      </Chip>
+                    </td>
+                    <td>
+                      <Link to={`/cuentas/${c.cuentaIdExterno}`}>Abrir</Link>
+                    </td>
+                  </FilaNavegable>
+                ))}
               </tbody>
             </Tabla>
             <Fila style={{ marginTop: 12 }}>
