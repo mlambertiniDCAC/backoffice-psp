@@ -37,12 +37,16 @@ const consultado = adaptarConsultaProveedor({
 });
 
 describe("ConsultaProveedor", () => {
-  it("avisa que los datos no están guardados y que la consulta queda auditada", () => {
+  it("avisa qué se guarda y qué no, y que la consulta queda auditada", () => {
     const { container } = renderizar();
 
     expect(container.textContent).toContain("no están en ninguna base nuestra");
-    expect(container.textContent).toContain("queda auditada");
     expect(container.textContent).toContain("no se persisten");
+    expect(container.textContent).toContain("queda auditada");
+    expect(container.textContent).toContain(
+      "El domicilio y la fecha de nacimiento sí quedan guardados"
+    );
+    expect(container.textContent).toContain("legajo de compliance");
   });
 
   it("no consulta nada hasta que se confirma", () => {
