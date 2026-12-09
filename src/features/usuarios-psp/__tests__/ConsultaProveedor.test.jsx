@@ -37,12 +37,6 @@ const consultado = adaptarConsultaProveedor({
 });
 
 describe("ConsultaProveedor", () => {
-  /*
-   * El texto cambió cuando el domicilio y la fecha de nacimiento pasaron a
-   * guardarse en el legajo de compliance: decir que no están en ninguna base
-   * nuestra dejó de ser cierto para esos dos. El score, la vigencia y las fotos
-   * siguen sin guardarse.
-   */
   it("avisa qué se guarda y qué no, y que la consulta queda auditada", () => {
     const { container } = renderizar();
 
